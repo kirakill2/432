@@ -1,0 +1,77 @@
+@model PagedResult<CategoryEntity>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Категорії товарів</title>
+    <style>
+        body { max-width: 620px; margin: 60px auto; padding: 0 18px; font: 18px system-ui; color: #203047; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 14px 8px; border-bottom: 1px solid #dae1ea; }
+        th { background: #f3f6fa; }
+        td:last-child, th:last-child { text-align: right; }
+        button { background: #b52338; color: white; border: none; border-radius: 6px; padding: 9px 16px; cursor: pointer; }
+        button:hover { background: #88172a; }
+        p { padding: 12px; background: #edf5ff; }
+        .add, nav { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:24px 0; }
+        input[type=text] { flex:1; min-width:140px; padding:10px; border:1px solid #a8bacb; border-radius:6px; font:inherit; }
+        .add button { background:#11685b; font-size:16px; }
+        a { color:#145e98; }
+        nav { justify-content:space-between; font-size:16px; }
+        footer { color:#506478; font-size:15px; }
+    </style>
+</head>
+<body>
+    <h1>Категорії товарів</h1>
+    <form class="add" asp-action="Create" method="post">
+        <input type="text" name="name" placeholder="Назва категорії" aria-label="Назва категорії" maxlength="255" required />
+        <button type="submit">Додати</button>
+    </form>
+    @if (TempData["Message"] != null)
+    {
+        <p role="status">@TempData["Message"]</p>
+    }
+    @if (Model.TotalCount == 0)
+    {
+        <p>Список категорій порожній.</p>
+    }
+    else
+    {
+        <table>
+            <thead><tr><th>№</th><th>Назва</th><th>Дія</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Name</td>
+                    <td>
+                        @* Передаємо номер вибраної категорії *@
+                        <form asp-controller="Category" asp-action="Delete" method="post">
+                            <input type="hidden" name="number" value="@Model.Page" />
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <nav>
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Index" asp-route-number="@(Model.Page - 1)">← Назад</a>
+            }
+            <strong>Сторінка @Model.Page з @Model.TotalPages</strong>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a asp-action="Index" asp-route-number="@(Model.Page + 1)">Далі →</a>
+            }
+        </nav>
+    }
+    <footer>Усього категорій — @Model.TotalCount ·
+        <a href="/Category/GetPage?page=@(Model.Page)&amp;pageSize=@(Model.PageSize)">Переглянути JSON</a>
+    </footer>
+</body>
+</html>
